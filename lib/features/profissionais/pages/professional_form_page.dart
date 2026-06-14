@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-
-import '../providers/professional_provider.dart';
+import '../../../core/services/firestore_service.dart';
 
 class ProfessionalFormPage extends StatefulWidget {
   const ProfessionalFormPage({super.key});
@@ -14,7 +13,7 @@ class _ProfessionalFormPageState extends State<ProfessionalFormPage> {
   final nomeController = TextEditingController();
   final corenController = TextEditingController();
   final telefoneController = TextEditingController();
-
+final firestore = FirestoreService();
   String cargo = 'Enfermeiro';
 
   @override
@@ -71,22 +70,45 @@ class _ProfessionalFormPageState extends State<ProfessionalFormPage> {
                   });
                 },
               ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: () {
-                  professionals.add(
-                    Professional(
-                      nome: nomeController.text,
-                      coren: corenController.text,
-                      telefone: telefoneController.text,
-                      cargo: cargo,
-                    ),
-                  );
+const SizedBox(height: 24),
 
-                  context.go('/profissionais');
-                },
-                child: const Text('Salvar'),
-              ),
+FilledButton(
+  onPressed: () async {
+    try {
+    
+
+      await firestore.adicionarProfissional(
+        nome: nomeController.text,
+        coren: corenController.text,
+        telefone: telefoneController.text,
+        cargo: cargo,
+      );
+
+      
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Salvo com sucesso'),
+          ),
+        );
+
+        context.go('/profissionais');
+      }
+    } catch (e) {
+      
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Erro: $e'),
+          ),
+        );
+      }
+    }
+  },
+  child: const Text('Salvar'),
+),
             ],
           ),
         ),

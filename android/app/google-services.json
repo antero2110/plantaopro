@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "944891939308",
+    "project_id": "plantaopro-81a86",
+    "storage_bucket": "plantaopro-81a86.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:944891939308:android:67776f0bbfc42fb24798c9",
+        "android_client_info": {
+          "package_name": "com.example.plantaopro"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUOSwcM6VENAviRXq0LY_SSYFGNdMbeNU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

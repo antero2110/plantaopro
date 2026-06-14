@@ -3,6 +3,13 @@ import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/dashboard/presentation/pages/admin_dashboard_page.dart';
 import '../../features/profissionais/pages/professionals_page.dart';
 import '../../features/profissionais/pages/professional_form_page.dart';
+import '../../features/escalas/pages/escalas_page.dart';
+import '../../features/escalas/pages/escala_form_page.dart';
+import '../../features/escalas/pages/escala_calendar_page.dart';
+import '../../features/trocas/pages/trocas_page.dart';
+import '../../features/trocas/pages/nova_troca_page.dart';
+import '../../features/relatorios/pages/relatorios_page.dart';
+import '../../features/trocas/pages/troca_form_page.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -24,7 +31,32 @@ GoRoute(
   path: '/profissionais/novo',
   builder: (context, state) => const ProfessionalFormPage(),
 ),
+GoRoute(
+  path: '/escalas',
+  builder: (context, state) => const EscalasPage(),
+),
 
+GoRoute(
+  path: '/escalas/nova',
+  builder: (context, state) => const EscalaFormPage(),
+),
+GoRoute(
+  path: '/escalas/calendario',
+  builder: (context, state) =>
+      const EscalaCalendarPage(),
+),
+GoRoute(
+  path: '/trocas',
+  builder: (context, state) => const TrocasPage(),
+),
+GoRoute(
+  path: '/relatorios',
+  builder: (context, state) => const RelatoriosPage(),
+),
+GoRoute(
+  path: '/trocas/nova',
+  builder: (context, state) => const TrocaFormPage(),
+),
     ],
   );
 }
