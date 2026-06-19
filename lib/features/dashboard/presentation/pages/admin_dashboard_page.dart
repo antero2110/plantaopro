@@ -27,40 +27,48 @@ class AdminDashboardPage extends StatelessWidget {
                   final totalProfissionais =
                       profissionais.length;
 
-                  final totalDiurnos =
-                      profissionais.where((doc) {
-                    final p =
-                        doc.data() as Map<String, dynamic>;
-
-                    return p['turno'] == 'Diurno';
-                  }).length;
-
-                  final totalNoturnos =
-                      profissionais.where((doc) {
-                    final p =
-                        doc.data() as Map<String, dynamic>;
-
-                    return p['turno'] == 'Noturno';
-                  }).length;
-
-                  return StreamBuilder<QuerySnapshot>(
-                    stream: FirebaseFirestore.instance
-                        .collection('trocas')
-                        .snapshots(),
+return StreamBuilder<QuerySnapshot>(
+  stream: FirebaseFirestore.instance
+      .collection('afastamentos')
+      .snapshots(),
                     builder: (context, trocasSnapshot) {
-                      final trocas =
-                          trocasSnapshot.data?.docs ?? [];
+final afastamentos =
+    trocasSnapshot.data?.docs ?? [];
 
-                      final totalTrocas =
-                          trocas.length;
+final hoje = DateTime.now();
 
-                      final trocasPendentes =
-                          trocas.where((doc) {
-                        final t =
-                            doc.data() as Map<String, dynamic>;
+final afastadosHoje =
+    afastamentos.where((doc) {
+  final a =
+      doc.data() as Map<String, dynamic>;
 
-                        return t['status'] == 'Pendente';
-                      }).length;
+  final inicio =
+      (a['dataInicio'] as Timestamp)
+          .toDate();
+
+  final fim =
+      (a['dataFim'] as Timestamp)
+          .toDate();
+
+  return !hoje.isBefore(inicio) &&
+      !hoje.isAfter(fim);
+}).length;
+
+final afastamentosFuturos =
+    afastamentos.where((doc) {
+  final a =
+      doc.data() as Map<String, dynamic>;
+
+  final inicio =
+      (a['dataInicio'] as Timestamp)
+          .toDate();
+
+  return inicio.isAfter(hoje);
+}).length;
+
+final plantonistasHoje =
+    totalProfissionais -
+    afastadosHoje;
 
                       return Column(
                         crossAxisAlignment:
@@ -80,50 +88,46 @@ class AdminDashboardPage extends StatelessWidget {
                             spacing: 12,
                             runSpacing: 12,
                             children: [
-                              _dashboardCard(
-                                context,
-                                titulo: 'Profissionais',
-                                valor:
-                                    totalProfissionais.toString(),
-                                icone: Icons.people,
-                                rota: '/profissionais',
-                              ),
+_dashboardCard(
+  context,
+  titulo: 'Profissionais',
+  valor: totalProfissionais.toString(),
+  icone: Icons.people,
+  rota: '/profissionais',
+),
 
-                              _dashboardCard(
-                                context,
-                                titulo: 'Diurnos',
-                                valor:
-                                    totalDiurnos.toString(),
-                                icone: Icons.wb_sunny,
-                                rota: '/escalas',
-                              ),
+_dashboardCard(
+  context,
+  titulo: 'Afastados Hoje',
+  valor: afastadosHoje.toString(),
+  icone: Icons.event_busy,
+  rota: '/afastamentos',
+),
 
-                              _dashboardCard(
-                                context,
-                                titulo: 'Noturnos',
-                                valor:
-                                    totalNoturnos.toString(),
-                                icone: Icons.nightlight,
-                                rota: '/escalas',
-                              ),
+_dashboardCard(
+  context,
+  titulo: 'Plantonistas Hoje',
+  valor: plantonistasHoje.toString(),
+  icone: Icons.local_hospital,
+  rota: '/escalas',
+),
 
-                              _dashboardCard(
-                                context,
-                                titulo: 'Trocas',
-                                valor:
-                                    totalTrocas.toString(),
-                                icone: Icons.swap_horiz,
-                                rota: '/trocas',
-                              ),
+_dashboardCard(
+  context,
+  titulo: 'Trocas Pendentes',
+  valor: '0',
+  icone: Icons.swap_horiz,
+  rota: '/trocas',
+),
 
-                              _dashboardCard(
-                                context,
-                                titulo: 'Pendentes',
-                                valor:
-                                    trocasPendentes.toString(),
-                                icone: Icons.warning,
-                                rota: '/trocas',
-                              ),
+_dashboardCard(
+  context,
+  titulo: 'Afastamentos Futuros',
+  valor: afastamentosFuturos.toString(),
+  icone: Icons.calendar_month,
+  rota: '/afastamentos',
+),
+
                             ],
                           ),
                         ],

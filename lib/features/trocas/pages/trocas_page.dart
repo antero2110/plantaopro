@@ -77,23 +77,27 @@ class TrocasPage extends StatelessWidget {
                           itemCount: docs.length,
                           itemBuilder: (context, index) {
                             final troca =
-                                docs[index].data()
-                                    as Map<String, dynamic>;
+    docs[index].data()
+        as Map<String, dynamic>;
+final data =
+    (troca['dataPlantao'] as Timestamp)
+        .toDate();
 
-                            return Card(
-                              child: ListTile(
-                                leading: const Icon(
-                                  Icons.swap_horiz,
-                                ),
-                                title: Text(
-                                  troca['solicitante'],
-                                ),
-                                subtitle: Text(
-                                  'Troca com ${troca['destinatario']} • ${troca['dataPlantao']}',
-                                ),
-trailing: Row(
-  mainAxisSize: MainAxisSize.min,
-  children: [
+return Card(
+  child: ListTile(
+    leading: const Icon(
+      Icons.swap_horiz,
+    ),
+    title: Text(
+      troca['solicitante'],
+    ),
+    subtitle: Text(
+      'Troca com ${troca['destinatario']} • '
+      '${data.day}/${data.month}/${data.year}',
+    ),
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
     Chip(
       backgroundColor:
           troca['status'] == 'Aprovada'

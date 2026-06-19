@@ -43,16 +43,18 @@ Future<void> adicionarProfissional({
     });
   }
 
-  Future<void> adicionarTroca({
-    required String solicitante,
-    required String destinatario,
-    required String dataPlantao,
-    required String status,
-  }) async {
+Future<void> adicionarTroca({
+  required String solicitante,
+  required String destinatario,
+  required DateTime dataPlantao,
+  required String status,
+}) async {
     await _db.collection('trocas').add({
       'solicitante': solicitante,
       'destinatario': destinatario,
-      'dataPlantao': dataPlantao,
+      'dataPlantao': Timestamp.fromDate(
+  dataPlantao,
+),
       'status': status,
       'criadoEm': Timestamp.now(),
     });

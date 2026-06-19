@@ -136,16 +136,12 @@ return DropdownMenuItem<String>(
               return;
             }
 
-            await firestore
-                .adicionarTroca(
-              solicitante:
-                  solicitante!,
-              destinatario:
-                  destinatario!,
-              dataPlantao:
-                  '${dataPlantao.day}/${dataPlantao.month}/${dataPlantao.year}',
-              status: 'Pendente',
-            );
+await firestore.adicionarTroca(
+  solicitante: solicitante!,
+  destinatario: destinatario!,
+  dataPlantao: dataPlantao,
+  status: 'Pendente',
+);
 
             if (context.mounted) {
               context.go('/trocas');
