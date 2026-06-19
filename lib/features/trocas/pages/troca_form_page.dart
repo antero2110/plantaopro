@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,10 +13,10 @@ class TrocaFormPage extends StatefulWidget {
 
 class _TrocaFormPageState extends State<TrocaFormPage> {
   final firestore = FirestoreService();
+  String? solicitante;
+String? destinatario;
 
-  final solicitanteController = TextEditingController();
-  final destinatarioController = TextEditingController();
-  final dataController = TextEditingController();
+DateTime dataPlantao = DateTime.now();
 
   @override
   Widget build(BuildContext context) {
@@ -29,69 +30,134 @@ class _TrocaFormPageState extends State<TrocaFormPage> {
           width: 500,
           child: Column(
             children: [
-              TextFormField(
-                controller: solicitanteController,
-                decoration: const InputDecoration(
-                  labelText: 'Solicitante',
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              TextFormField(
-                controller: destinatarioController,
-                decoration: const InputDecoration(
-                  labelText: 'Destinatário',
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              TextFormField(
-                controller: dataController,
-                decoration: const InputDecoration(
-                  labelText: 'Data do Plantão',
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-FilledButton(
-  onPressed: () async {
-    try {
-      print('BOTAO CLICADO');
-
-      await firestore.adicionarTroca(
-        solicitante: solicitanteController.text,
-        destinatario: destinatarioController.text,
-        dataPlantao: dataController.text,
-        status: 'Pendente',
-      );
-
-      print('TROCA SALVA NO FIRESTORE');
-
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Troca salva com sucesso'),
-          ),
-        );
-
-        context.go('/trocas');
-      }
-    } catch (e) {
-      print('ERRO AO SALVAR TROCA: $e');
-
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Erro: $e'),
-          ),
-        );
-      }
+              StreamBuilder<QuerySnapshot>(
+  stream: FirebaseFirestore.instance
+      .collection('profissionais')
+      .snapshots(),
+  builder: (context, snapshot) {
+    if (!snapshot.hasData) {
+      return const CircularProgressIndicator();
     }
+
+    final profissionais =
+        snapshot.data!.docs;
+
+    return Column(
+      children: [
+        DropdownButtonFormField<String>(
+          initialValue: solicitante,
+          decoration: const InputDecoration(
+            labelText: 'Solicitante',
+          ),
+          items: profissionais.map((doc) {
+            final p =
+                doc.data()
+                    as Map<String, dynamic>;
+
+return DropdownMenuItem<String>(
+  value: p['nome'].toString(),
+  child: Text(
+    p['nome'].toString(),
+  ),
+);
+          }).toList(),
+          onChanged: (value) {
+            setState(() {
+              solicitante = value;
+            });
+          },
+        ),
+
+        const SizedBox(height: 16),
+
+        DropdownButtonFormField<String>(
+          initialValue: destinatario,
+          decoration: const InputDecoration(
+            labelText: 'Destinatário',
+          ),
+          items: profissionais.map((doc) {
+            final p =
+                doc.data()
+                    as Map<String, dynamic>;
+
+return DropdownMenuItem<String>(
+  value: p['nome'].toString(),
+  child: Text(
+    p['nome'].toString(),
+  ),
+);
+          }).toList(),
+          onChanged: (value) {
+            setState(() {
+              destinatario = value;
+            });
+          },
+        ),
+
+        const SizedBox(height: 16),
+
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text(
+            'Data do Plantão',
+          ),
+          subtitle: Text(
+            '${dataPlantao.day}/${dataPlantao.month}/${dataPlantao.year}',
+          ),
+          trailing: const Icon(
+            Icons.calendar_month,
+          ),
+          onTap: () async {
+            final data =
+                await showDatePicker(
+              context: context,
+              initialDate:
+                  dataPlantao,
+              firstDate:
+                  DateTime(2024),
+              lastDate:
+                  DateTime(2035),
+            );
+
+            if (data != null) {
+              setState(() {
+                dataPlantao = data;
+              });
+            }
+          },
+        ),
+
+        const SizedBox(height: 24),
+
+        FilledButton(
+          onPressed: () async {
+            if (solicitante == null ||
+                destinatario == null) {
+              return;
+            }
+
+            await firestore
+                .adicionarTroca(
+              solicitante:
+                  solicitante!,
+              destinatario:
+                  destinatario!,
+              dataPlantao:
+                  '${dataPlantao.day}/${dataPlantao.month}/${dataPlantao.year}',
+              status: 'Pendente',
+            );
+
+            if (context.mounted) {
+              context.go('/trocas');
+            }
+          },
+          child: const Text(
+            'Salvar',
+          ),
+        ),
+      ],
+    );
   },
-  child: const Text('Salvar'),
 ),
             ],
           ),

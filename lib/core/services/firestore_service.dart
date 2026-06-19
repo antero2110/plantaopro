@@ -3,20 +3,28 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  Future<void> adicionarProfissional({
-    required String nome,
-    required String coren,
-    required String telefone,
-    required String cargo,
-  }) async {
-    await _db.collection('profissionais').add({
-      'nome': nome,
-      'coren': coren,
-      'telefone': telefone,
-      'cargo': cargo,
-      'criadoEm': Timestamp.now(),
-    });
-  }
+Future<void> adicionarProfissional({
+  required String nome,
+  required String matricula,
+  required String coren,
+  required String telefone,
+  required String cargo,
+  required String turno,
+  required DateTime dataInicioEscala,
+}) async {
+  await _db.collection('profissionais').add({
+    'nome': nome,
+    'matricula': matricula,
+    'coren': coren,
+    'telefone': telefone,
+    'cargo': cargo,
+    'turno': turno,
+    'dataInicioEscala': Timestamp.fromDate(
+      dataInicioEscala,
+    ),
+    'criadoEm': Timestamp.now(),
+  });
+}
 
   Future<void> adicionarEscala({
     required String profissional,
@@ -49,4 +57,22 @@ class FirestoreService {
       'criadoEm': Timestamp.now(),
     });
   }
+  Future<void> adicionarAfastamento({
+  required String profissionalId,
+  required String profissionalNome,
+  required String tipo,
+  required DateTime dataInicio,
+  required DateTime dataFim,
+  required String observacao,
+}) async {
+  await _db.collection('afastamentos').add({
+    'profissionalId': profissionalId,
+    'profissionalNome': profissionalNome,
+    'tipo': tipo,
+    'dataInicio': Timestamp.fromDate(dataInicio),
+    'dataFim': Timestamp.fromDate(dataFim),
+    'observacao': observacao,
+    'criadoEm': Timestamp.now(),
+  });
+}
 }

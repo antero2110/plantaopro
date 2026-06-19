@@ -7,9 +7,12 @@ import '../../features/escalas/pages/escalas_page.dart';
 import '../../features/escalas/pages/escala_form_page.dart';
 import '../../features/escalas/pages/escala_calendar_page.dart';
 import '../../features/trocas/pages/trocas_page.dart';
-import '../../features/trocas/pages/nova_troca_page.dart';
 import '../../features/relatorios/pages/relatorios_page.dart';
 import '../../features/trocas/pages/troca_form_page.dart';
+import '../../features/afastamentos/pages/afastamentos_page.dart';
+import '../../features/afastamentos/pages/afastamento_form_page.dart';
+import '../../features/profissionais/pages/professional_edit_page.dart';
+import '../../features/afastamentos/pages/afastamento_edit_page.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -30,6 +33,27 @@ class AppRouter {
 GoRoute(
   path: '/profissionais/novo',
   builder: (context, state) => const ProfessionalFormPage(),
+),
+GoRoute(
+  path: '/profissionais/editar/:id',
+  builder: (context, state) {
+    final id =
+        state.pathParameters['id']!;
+
+    return ProfessionalEditPage(
+      profissionalId: id,
+    );
+  },
+),
+GoRoute(
+  path: '/profissionais/editar/:id',
+  builder: (context, state) {
+    final id = state.pathParameters['id']!;
+
+    return ProfessionalEditPage(
+      profissionalId: id,
+    );
+  },
 ),
 GoRoute(
   path: '/escalas',
@@ -56,6 +80,25 @@ GoRoute(
 GoRoute(
   path: '/trocas/nova',
   builder: (context, state) => const TrocaFormPage(),
+),
+GoRoute(
+  path: '/afastamentos',
+  builder: (context, state) =>
+      const AfastamentosPage(),
+),
+
+GoRoute(
+  path: '/afastamentos/novo',
+  builder: (context, state) =>
+      const AfastamentoFormPage(),
+),
+GoRoute(
+  path: '/afastamentos/editar/:id',
+  builder: (context, state) =>
+      AfastamentoEditPage(
+    afastamentoId:
+        state.pathParameters['id']!,
+  ),
 ),
     ],
   );

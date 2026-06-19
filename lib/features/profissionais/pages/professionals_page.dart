@@ -76,36 +76,109 @@ class ProfessionalsPage extends StatelessWidget {
                             final profissional =
                                 docs[index].data() as Map<String, dynamic>;
 
-                            return Card(
-                              child: ListTile(
-                                leading: const CircleAvatar(
-                                  child: Icon(Icons.person),
-                                ),
-                                title: Text(
-                                  profissional['nome'] ?? '',
-                                ),
-                                subtitle: Text(
-                                  '${profissional['cargo']} • COREN: ${profissional['coren']}',
-                                ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Chip(
-                                      label: Text('Ativo'),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.delete),
-                                      onPressed: () async {
-                                        await FirebaseFirestore.instance
-                                            .collection('profissionais')
-                                            .doc(docs[index].id)
-                                            .delete();
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
+return Card(
+  child: ListTile(
+    leading: const CircleAvatar(
+      child: Icon(Icons.person),
+    ),
+    title: Text(
+      profissional['nome'] ?? '',
+    ),
+    subtitle: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${profissional['cargo']} • COREN: ${profissional['coren']}',
+        ),
+        Text(
+          'Matrícula: ${profissional['matricula'] ?? '-'}',
+        ),
+        Text(
+          'Turno: ${profissional['turno'] ?? '-'}',
+        ),
+        Text(
+          'Escala: ${profissional['escala'] ?? '-'}',
+        ),
+      ],
+    ),
+trailing: Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    const Chip(
+      label: Text('Ativo'),
+    ),
+
+    IconButton(
+      tooltip: 'Editar',
+      icon: const Icon(
+        Icons.edit,
+        color: Colors.blue,
+      ),
+      onPressed: () {
+        context.go(
+          '/profissionais/editar/${docs[index].id}',
+        );
+      },
+    ),
+
+IconButton(
+  tooltip: 'Excluir',
+  icon: const Icon(
+    Icons.delete,
+    color: Colors.red,
+  ),
+  onPressed: () async {
+    final confirmar =
+        await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text(
+            'Confirmar exclusão',
+          ),
+          content: Text(
+            'Deseja excluir ${profissional['nome']}?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(
+                  context,
+                  false,
+                );
+              },
+              child: const Text(
+                'Cancelar',
+              ),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(
+                  context,
+                  true,
+                );
+              },
+              child: const Text(
+                'Excluir',
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmar == true) {
+      await FirebaseFirestore.instance
+          .collection('profissionais')
+          .doc(docs[index].id)
+          .delete();
+    }
+  },
+),
+  ],
+),
+  ),
+);
                           },
                         );
                       },

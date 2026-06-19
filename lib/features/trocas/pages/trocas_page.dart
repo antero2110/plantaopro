@@ -91,32 +91,112 @@ class TrocasPage extends StatelessWidget {
                                 subtitle: Text(
                                   'Troca com ${troca['destinatario']} • ${troca['dataPlantao']}',
                                 ),
-                                trailing: Row(
-                                  mainAxisSize:
-                                      MainAxisSize.min,
-                                  children: [
-                                    Chip(
-                                      label: Text(
-                                        troca['status'],
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(
-                                        Icons.delete,
-                                      ),
-                                      onPressed: () async {
-                                        await FirebaseFirestore
-                                            .instance
-                                            .collection(
-                                                'trocas')
-                                            .doc(
-                                              docs[index].id,
-                                            )
-                                            .delete();
-                                      },
-                                    ),
-                                  ],
-                                ),
+trailing: Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Chip(
+      backgroundColor:
+          troca['status'] == 'Aprovada'
+              ? Colors.green.shade100
+              : troca['status'] == 'Recusada'
+                  ? Colors.red.shade100
+                  : Colors.orange.shade100,
+      label: Text(
+        troca['status'] ?? '',
+      ),
+    ),
+
+    if (troca['status'] == 'Pendente')
+      IconButton(
+        tooltip: 'Aprovar',
+        icon: const Icon(
+          Icons.check_circle,
+          color: Colors.green,
+        ),
+        onPressed: () async {
+          await FirebaseFirestore.instance
+              .collection('trocas')
+              .doc(docs[index].id)
+              .update({
+            'status': 'Aprovada',
+          });
+        },
+      ),
+
+    if (troca['status'] == 'Pendente')
+      IconButton(
+        tooltip: 'Recusar',
+        icon: const Icon(
+          Icons.cancel,
+          color: Colors.red,
+        ),
+        onPressed: () async {
+          await FirebaseFirestore.instance
+              .collection('trocas')
+              .doc(docs[index].id)
+              .update({
+            'status': 'Recusada',
+          });
+        },
+      ),
+
+IconButton(
+  tooltip: 'Excluir',
+  icon: const Icon(
+    Icons.delete,
+    color: Colors.red,
+  ),
+  onPressed: () async {
+    final confirmar =
+        await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text(
+            'Confirmar exclusão',
+          ),
+          content: const Text(
+            'Deseja excluir esta troca?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(
+                  context,
+                  false,
+                );
+              },
+              child: const Text(
+                'Cancelar',
+              ),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(
+                  context,
+                  true,
+                );
+              },
+              child: const Text(
+                'Excluir',
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmar == true) {
+      await FirebaseFirestore.instance
+          .collection('trocas')
+          .doc(docs[index].id)
+          .delete();
+    }
+  },
+),
+  ],
+),
+
                               ),
                             );
                           },
